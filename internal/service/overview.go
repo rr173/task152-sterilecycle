@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"time"
 
 	"github.com/rr173/task152-sterilecycle/internal/model"
 )
@@ -24,6 +25,40 @@ func (s *Service) TemplateSummary(ctx context.Context, id string) (model.Templat
 		return model.TemplateSummary{}, err
 	}
 	return model.SummarizeTemplate(item), nil
+}
+
+func (s *Service) TemplateVersions(ctx context.Context, id string) ([]model.Template, error) {
+	return s.store.ListTemplateVersions(ctx, id)
+}
+
+func (s *Service) Samples(ctx context.Context, batchID string, scope model.SampleScope) ([]model.SampleRecord, error) {
+	if _, err := s.store.GetBatch(ctx, batchID); err != nil {
+		return nil, err
+	}
+	return s.store.ListSampleRecords(ctx, batchID, scope)
+}
+
+func (s *Service) Reviews(ctx context.Context, batchID string) ([]model.Review, error) {
+	if _, err := s.store.GetBatch(ctx, batchID); err != nil {
+		return nil, err
+	}
+	return s.store.ListReviews(ctx, batchID)
+}
+
+func (s *Service) Status(ctx context.Context, batchID string) (model.BatchStatusSnapshot, error) {
+	batch, err := s.store.GetBatch(ctx, batchID)
+	if err != nil {
+		return model.BatchStatusSnapshot{}, err
+	}
+	latest := ""
+	if !batch.LatestSampleAt.IsZero() {
+		latest = batch.LatestSampleAt.UTC().Format(time.RFC3339Nano)
+	}
+	return model.BatchStatusSnapshot{
+		BatchID: batch.ID, TemplateID: batch.TemplateID, TemplateVersion: batch.TemplateVersion,
+		Status: batch.Status, AnalysisVersion: batch.AnalysisVersion, ReleasedReport: batch.ReleasedReportID,
+		LatestSampleAt: latest,
+	}, nil
 }
 
 func (s *Service) Counts(ctx context.Context) (map[string]int, error) {

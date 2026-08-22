@@ -54,6 +54,41 @@ func (s *Store) ListSamples(ctx context.Context, batchID string, includeDeferred
 	return out, rows.Err()
 }
 
+func (s *Store) ListSampleRecords(ctx context.Context, batchID string, scope model.SampleScope) ([]model.SampleRecord, error) {
+	query := `SELECT batch_id,sensor_id,sequence,observed_at,temperature_c,pressure_kpa,valve_state,unit,deferred FROM samples WHERE batch_id=?`
+	switch scope {
+	case model.SampleScopeAll:
+	case model.SampleScopeActive:
+		query += ` AND deferred=0`
+	case model.SampleScopeDeferred:
+		query += ` AND deferred=1`
+	default:
+		return nil, model.FieldError{Field: "sample_scope", Message: "is invalid"}
+	}
+	query += ` ORDER BY observed_at,sensor_id,sequence`
+	rows, err := s.db.QueryContext(ctx, query, batchID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []model.SampleRecord{}
+	for rows.Next() {
+		var item model.SampleRecord
+		var observed string
+		var deferred int
+		if err := rows.Scan(&item.BatchID, &item.SensorID, &item.Sequence, &observed, &item.Temperature, &item.PressureKPa, &item.ValveState, &item.Unit, &deferred); err != nil {
+			return nil, err
+		}
+		item.ObservedAt, err = parseTime(observed)
+		if err != nil {
+			return nil, err
+		}
+		item.Deferred = deferred != 0
+		out = append(out, item)
+	}
+	return out, rows.Err()
+}
+
 func boolInt(v bool) int {
 	if v {
 		return 1

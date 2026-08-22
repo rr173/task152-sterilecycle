@@ -48,6 +48,29 @@ func (s *Store) ListTemplates(ctx context.Context) ([]model.Template, error) {
 	return out, rows.Err()
 }
 
+func (s *Store) ListTemplateVersions(ctx context.Context, id string) ([]model.Template, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id,version,name,status,stages_json,created_at FROM templates WHERE id=? ORDER BY version DESC`, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []model.Template
+	for rows.Next() {
+		item, err := scanTemplate(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, item)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if len(out) == 0 {
+		return nil, notFound(fmt.Errorf("template %s", id))
+	}
+	return out, nil
+}
+
 func (s *Store) SetTemplateStatus(ctx context.Context, id string, version int, status model.TemplateStatus) error {
 	r, err := s.db.ExecContext(ctx, `UPDATE templates SET status=? WHERE id=? AND version=?`, status, id, version)
 	if err != nil {

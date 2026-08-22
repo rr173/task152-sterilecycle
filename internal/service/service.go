@@ -55,6 +55,21 @@ func (s *Service) ActivateTemplate(ctx context.Context, id string, version int) 
 	return t, nil
 }
 
+func (s *Service) DisableTemplate(ctx context.Context, id string, version int) (model.Template, error) {
+	t, err := s.store.GetTemplate(ctx, id, version)
+	if err != nil {
+		return t, err
+	}
+	if t.Status == model.TemplateDisabled {
+		return t, nil
+	}
+	if err = s.store.SetTemplateStatus(ctx, id, version, model.TemplateDisabled); err != nil {
+		return t, err
+	}
+	t.Status = model.TemplateDisabled
+	return t, nil
+}
+
 func (s *Service) Templates(ctx context.Context) ([]model.Template, error) {
 	return s.store.ListTemplates(ctx)
 }

@@ -44,6 +44,16 @@ func (a *API) routes() {
 	a.mux.HandleFunc("/api/batches", a.batches)
 	a.mux.HandleFunc("/api/batches/", a.batchAction)
 	a.mux.HandleFunc("/api/demo", a.seedDemo)
+	a.mux.HandleFunc("GET /api/templates/{id}/versions", a.templateVersions)
+	a.mux.HandleFunc("POST /api/templates/{id}/{version}/disable", a.disableTemplate)
+	a.mux.HandleFunc("GET /api/batches/{id}/samples", a.batchSamples)
+	a.mux.HandleFunc("GET /api/batches/{id}/samples/active", a.activeSamples)
+	a.mux.HandleFunc("GET /api/batches/{id}/samples/deferred", a.deferredSamples)
+	a.mux.HandleFunc("GET /api/batches/{id}/analysis", a.batchAnalysis)
+	a.mux.HandleFunc("GET /api/batches/{id}/reviews", a.batchReviews)
+	a.mux.HandleFunc("GET /api/batches/{id}/audit-events", a.batchAudit)
+	a.mux.HandleFunc("GET /api/batches/{id}/reports", a.batchReports)
+	a.mux.HandleFunc("GET /api/batches/{id}/status", a.batchStatus)
 }
 
 func (a *API) ready(w http.ResponseWriter, r *http.Request) {
@@ -105,6 +115,29 @@ func (a *API) templateAction(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, item)
 }
+
+func (a *API) templateVersions(w http.ResponseWriter, r *http.Request) {
+	items, err := a.svc.TemplateVersions(r.Context(), r.PathValue("id"))
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, items)
+}
+
+func (a *API) disableTemplate(w http.ResponseWriter, r *http.Request) {
+	version, err := strconv.Atoi(r.PathValue("version"))
+	if err != nil {
+		writeError(w, model.FieldError{Field: "version", Message: "must be an integer"})
+		return
+	}
+	item, err := a.svc.DisableTemplate(r.Context(), r.PathValue("id"), version)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, item)
+}
 func (a *API) batches(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		w.WriteHeader(http.StatusMethodNotAllowed)
@@ -158,6 +191,72 @@ func (a *API) batchDetail(w http.ResponseWriter, r *http.Request, id string) {
 		return
 	}
 	writeJSON(w, http.StatusOK, overview)
+}
+
+func (a *API) batchSamples(w http.ResponseWriter, r *http.Request) {
+	a.writeSamples(w, r, model.SampleScopeAll)
+}
+
+func (a *API) activeSamples(w http.ResponseWriter, r *http.Request) {
+	a.writeSamples(w, r, model.SampleScopeActive)
+}
+
+func (a *API) deferredSamples(w http.ResponseWriter, r *http.Request) {
+	a.writeSamples(w, r, model.SampleScopeDeferred)
+}
+
+func (a *API) writeSamples(w http.ResponseWriter, r *http.Request, scope model.SampleScope) {
+	items, err := a.svc.Samples(r.Context(), r.PathValue("id"), scope)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, items)
+}
+
+func (a *API) batchAnalysis(w http.ResponseWriter, r *http.Request) {
+	item, err := a.svc.Analysis(r.Context(), r.PathValue("id"))
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, item)
+}
+
+func (a *API) batchReviews(w http.ResponseWriter, r *http.Request) {
+	items, err := a.svc.Reviews(r.Context(), r.PathValue("id"))
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, items)
+}
+
+func (a *API) batchAudit(w http.ResponseWriter, r *http.Request) {
+	items, err := a.svc.Audit(r.Context(), r.PathValue("id"))
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, items)
+}
+
+func (a *API) batchReports(w http.ResponseWriter, r *http.Request) {
+	items, err := a.svc.Reports(r.Context(), r.PathValue("id"))
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, items)
+}
+
+func (a *API) batchStatus(w http.ResponseWriter, r *http.Request) {
+	item, err := a.svc.Status(r.Context(), r.PathValue("id"))
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, item)
 }
 
 func (a *API) stats(w http.ResponseWriter, r *http.Request) {

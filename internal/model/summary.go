@@ -19,6 +19,29 @@ type BatchOverview struct {
 	SampleCount int          `json:"sample_count"`
 }
 
+type SampleScope string
+
+const (
+	SampleScopeAll      SampleScope = "all"
+	SampleScopeActive   SampleScope = "active"
+	SampleScopeDeferred SampleScope = "deferred"
+)
+
+type SampleRecord struct {
+	Sample
+	Deferred bool `json:"deferred"`
+}
+
+type BatchStatusSnapshot struct {
+	BatchID         string      `json:"batch_id"`
+	TemplateID      string      `json:"template_id"`
+	TemplateVersion int         `json:"template_version"`
+	Status          BatchStatus `json:"status"`
+	AnalysisVersion int         `json:"analysis_version"`
+	ReleasedReport  string      `json:"released_report_id,omitempty"`
+	LatestSampleAt  string      `json:"latest_sample_at,omitempty"`
+}
+
 func SummarizeTemplate(t Template) TemplateSummary {
 	seen := map[string]bool{}
 	var sensors []string
