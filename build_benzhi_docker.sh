@@ -1,8 +1,14 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/bash
+set -e
 
-image_name=${1:-task152-sterilecycle}
-platform=${2:-linux/amd64}
+IMAGE_NAME=${1:-my-project}
+DOCKER_PLATFORM=${2:-linux/amd64}
 
-docker buildx build --platform "$platform" --load -f benzhi.Dockerfile -t "$image_name" .
-echo "built $image_name for $platform"
+docker build --platform "$DOCKER_PLATFORM" -f benzhi.Dockerfile -t "$IMAGE_NAME" .
+
+echo ""
+echo "✅ Docker image '$IMAGE_NAME' built successfully!"
+echo ""
+echo "📋 Next steps (for testing):"
+echo "  • Interactive shell：docker run -it $IMAGE_NAME:latest"
+echo ""
