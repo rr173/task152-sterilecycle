@@ -1,7 +1,7 @@
 package analyzer
 
 import (
-	"github.com/rr173/task152-sterilecycle/internal/model"
+	"sterilecycle/internal/model"
 	"testing"
 	"time"
 )

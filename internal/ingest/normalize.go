@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rr173/task152-sterilecycle/internal/model"
+	"sterilecycle/internal/model"
 )
 
 func Normalize(sample model.Sample, now time.Time) (model.Sample, error) {

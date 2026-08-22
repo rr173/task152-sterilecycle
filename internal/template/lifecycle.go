@@ -1,6 +1,6 @@
 package template
 
-import "github.com/rr173/task152-sterilecycle/internal/model"
+import "sterilecycle/internal/model"
 
 func CanActivate(t model.Template) error {
 	if t.Status == model.TemplateDisabled {

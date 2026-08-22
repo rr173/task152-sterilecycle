@@ -4,7 +4,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/rr173/task152-sterilecycle/internal/model"
+	"sterilecycle/internal/model"
 )
 
 func Evaluate(t model.Template, samples []model.Sample, ignored map[string]bool, version int, now time.Time) model.Analysis {

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/rr173/task152-sterilecycle/internal/model"
+	"sterilecycle/internal/model"
 )
 
 func Summary(analysis model.Analysis) string {

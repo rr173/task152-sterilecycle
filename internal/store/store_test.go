@@ -2,7 +2,7 @@ package store
 
 import (
 	"context"
-	"github.com/rr173/task152-sterilecycle/internal/model"
+	"sterilecycle/internal/model"
 	"path/filepath"
 	"testing"
 	"time"

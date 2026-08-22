@@ -4,7 +4,7 @@ import (
 	"math"
 	"sort"
 
-	"github.com/rr173/task152-sterilecycle/internal/model"
+	"sterilecycle/internal/model"
 )
 
 type SensorQuality struct {

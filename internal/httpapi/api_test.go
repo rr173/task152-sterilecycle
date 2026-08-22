@@ -1,9 +1,9 @@
 package httpapi
 
 import (
-	"github.com/rr173/task152-sterilecycle/internal/metrics"
-	"github.com/rr173/task152-sterilecycle/internal/service"
-	"github.com/rr173/task152-sterilecycle/internal/store"
+	"sterilecycle/internal/metrics"
+	"sterilecycle/internal/service"
+	"sterilecycle/internal/store"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"

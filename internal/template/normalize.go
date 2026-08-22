@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/rr173/task152-sterilecycle/internal/model"
+	"sterilecycle/internal/model"
 )
 
 func NormalizeStages(input []model.StageRule) []model.StageRule {

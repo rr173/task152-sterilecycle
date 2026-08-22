@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/rr173/task152-sterilecycle/internal/model"
+	"sterilecycle/internal/model"
 )
 
 func (s *Service) Void(ctx context.Context, batchID, actor, reason string) (model.Batch, error) {

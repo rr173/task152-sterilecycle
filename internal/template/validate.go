@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/rr173/task152-sterilecycle/internal/model"
+	"sterilecycle/internal/model"
 )
 
 func ValidateCreate(req model.CreateTemplateRequest) error {

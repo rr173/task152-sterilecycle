@@ -2,8 +2,8 @@ package service
 
 import (
 	"context"
-	"github.com/rr173/task152-sterilecycle/internal/model"
-	"github.com/rr173/task152-sterilecycle/internal/store"
+	"sterilecycle/internal/model"
+	"sterilecycle/internal/store"
 	"path/filepath"
 	"testing"
 	"time"

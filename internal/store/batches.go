@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/rr173/task152-sterilecycle/internal/model"
+	"sterilecycle/internal/model"
 )
 
 func (s *Store) CreateBatch(ctx context.Context, b model.Batch) error {

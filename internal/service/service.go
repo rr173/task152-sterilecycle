@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rr173/task152-sterilecycle/internal/analyzer"
-	"github.com/rr173/task152-sterilecycle/internal/ingest"
-	"github.com/rr173/task152-sterilecycle/internal/model"
-	"github.com/rr173/task152-sterilecycle/internal/store"
-	"github.com/rr173/task152-sterilecycle/internal/template"
+	"sterilecycle/internal/analyzer"
+	"sterilecycle/internal/ingest"
+	"sterilecycle/internal/model"
+	"sterilecycle/internal/store"
+	"sterilecycle/internal/template"
 )
 
 type Service struct {

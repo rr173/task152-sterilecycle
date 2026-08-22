@@ -3,7 +3,7 @@ package ingest
 import (
 	"time"
 
-	"github.com/rr173/task152-sterilecycle/internal/model"
+	"sterilecycle/internal/model"
 )
 
 const RecoveryWindow = 15 * time.Minute

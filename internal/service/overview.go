@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/rr173/task152-sterilecycle/internal/model"
+	"sterilecycle/internal/model"
 )
 
 func (s *Service) Overview(ctx context.Context, batchID string) (model.BatchOverview, error) {

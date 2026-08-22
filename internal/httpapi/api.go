@@ -8,11 +8,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/rr173/task152-sterilecycle/internal/demo"
-	"github.com/rr173/task152-sterilecycle/internal/metrics"
-	"github.com/rr173/task152-sterilecycle/internal/model"
-	"github.com/rr173/task152-sterilecycle/internal/service"
-	"github.com/rr173/task152-sterilecycle/internal/webui"
+	"sterilecycle/internal/demo"
+	"sterilecycle/internal/metrics"
+	"sterilecycle/internal/model"
+	"sterilecycle/internal/service"
+	"sterilecycle/internal/webui"
 )
 
 type API struct {

@@ -2,8 +2,8 @@ package demo
 
 import (
 	"context"
-	"github.com/rr173/task152-sterilecycle/internal/service"
-	"github.com/rr173/task152-sterilecycle/internal/store"
+	"sterilecycle/internal/service"
+	"sterilecycle/internal/store"
 	"path/filepath"
 	"testing"
 )

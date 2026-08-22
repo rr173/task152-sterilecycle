@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/rr173/task152-sterilecycle/internal/model"
-	"github.com/rr173/task152-sterilecycle/internal/service"
+	"sterilecycle/internal/model"
+	"sterilecycle/internal/service"
 )
 
 type Result struct {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 
-	"github.com/rr173/task152-sterilecycle/internal/model"
+	"sterilecycle/internal/model"
 )
 
 func (s *Store) InsertSample(ctx context.Context, sample model.Sample, deferred bool) (bool, error) {
