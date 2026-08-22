@@ -1,0 +1,5 @@
+{
+  "template_id": "example-template",
+  "batch_id": "example-cycle",
+  "description": "Use POST /api/demo to load this equivalent three-stage example."
+}
