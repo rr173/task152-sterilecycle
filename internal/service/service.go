@@ -91,7 +91,10 @@ func (s *Service) StartBatch(ctx context.Context, req model.StartBatchRequest) (
 	if req.StartedAt.IsZero() {
 		req.StartedAt = s.clock().UTC()
 	}
-	b := model.Batch{ID: req.ID, TemplateID: t.ID, TemplateVersion: 0, Status: model.BatchCollecting, StartedAt: req.StartedAt.UTC()}
+	// Bind the template version that was enabled at startup so later processing
+	// (sample admission, recalculation, review, release) keeps using this
+	// version even if a newer template version is created mid-batch.
+	b := model.Batch{ID: req.ID, TemplateID: t.ID, TemplateVersion: t.Version, Status: model.BatchCollecting, StartedAt: req.StartedAt.UTC()}
 	if err := s.store.CreateBatch(ctx, b); err != nil {
 		return model.Batch{}, err
 	}

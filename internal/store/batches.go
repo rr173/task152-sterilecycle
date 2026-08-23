@@ -8,7 +8,6 @@ import (
 )
 
 func (s *Store) CreateBatch(ctx context.Context, b model.Batch) error {
-	b.TemplateVersion = 0
 	_, err := s.db.ExecContext(ctx, `INSERT INTO batches(id,template_id,template_version,status,started_at,latest_sample_at,analysis_version,released_report_id) VALUES(?,?,?,?,?,?,?,?)`,
 		b.ID, b.TemplateID, b.TemplateVersion, b.Status, nowText(b.StartedAt), nowText(b.LatestSampleAt), b.AnalysisVersion, b.ReleasedReportID)
 	return err
