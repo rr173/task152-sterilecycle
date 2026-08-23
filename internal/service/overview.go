@@ -52,7 +52,7 @@ func (s *Service) Status(ctx context.Context, batchID string) (model.BatchStatus
 	}
 	latest := ""
 	if !batch.LatestSampleAt.IsZero() {
-		latest = batch.LatestSampleAt.UTC().Truncate(time.Second).Format(time.RFC3339)
+		latest = batch.LatestSampleAt.UTC().Format(time.RFC3339Nano)
 	}
 	return model.BatchStatusSnapshot{
 		BatchID: batch.ID, TemplateID: batch.TemplateID, TemplateVersion: batch.TemplateVersion,

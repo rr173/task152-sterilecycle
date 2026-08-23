@@ -32,7 +32,7 @@ func (s *Store) Close() error { return s.db.Close() }
 
 func (s *Store) DB() *sql.DB { return s.db }
 
-func nowText(t time.Time) string { return t.UTC().Truncate(time.Second).Format(time.RFC3339) }
+func nowText(t time.Time) string { return t.UTC().Format(time.RFC3339Nano) }
 
 func parseTime(raw string) (time.Time, error) {
 	if raw == "" {

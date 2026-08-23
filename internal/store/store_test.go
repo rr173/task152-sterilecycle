@@ -2,8 +2,8 @@ package store
 
 import (
 	"context"
-	"sterilecycle/internal/model"
 	"path/filepath"
+	"sterilecycle/internal/model"
 	"testing"
 	"time"
 )
@@ -40,5 +40,40 @@ func TestStorePersistsTemplateBatchAndSample(t *testing.T) {
 	count, err := s.SampleCount(ctx, "b")
 	if err != nil || count != 1 {
 		t.Fatalf("count=%d err=%v", count, err)
+	}
+}
+
+func TestStorePreservesLatestSampleSubsecondUTC(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "cycle.db")
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := time.Date(2026, 8, 23, 10, 11, 12, 345678901, time.UTC)
+	if err = s.CreateBatch(ctx, model.Batch{ID: "b", TemplateID: "t", TemplateVersion: 1, Status: model.BatchCollecting, StartedAt: ts, LatestSampleAt: ts}); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.UpdateBatch(ctx, model.Batch{ID: "b", TemplateID: "t", TemplateVersion: 1, Status: model.BatchCollecting, StartedAt: ts, LatestSampleAt: ts.Add(123 * time.Millisecond)}); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	s, err = Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	got, err := s.GetBatch(ctx, "b")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := ts.Add(123 * time.Millisecond).UTC()
+	if !got.LatestSampleAt.Equal(want) {
+		t.Fatalf("latest_sample_at round-trip lost subsecond precision: got=%v want=%v", got.LatestSampleAt, want)
+	}
+	if !got.LatestSampleAt.UTC().Equal(want) {
+		t.Fatalf("latest_sample_at not UTC after restart: got=%v", got.LatestSampleAt)
 	}
 }

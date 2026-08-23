@@ -3,7 +3,6 @@ package store
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"sterilecycle/internal/model"
 )
@@ -43,6 +42,5 @@ func scanBatch(row rowScanner) (model.Batch, error) {
 		return b, err
 	}
 	b.LatestSampleAt, err = parseTime(latest)
-	b.LatestSampleAt = b.LatestSampleAt.Truncate(time.Second)
 	return b, err
 }
