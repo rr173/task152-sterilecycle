@@ -85,7 +85,7 @@ func (s *Service) StartBatch(ctx context.Context, req model.StartBatchRequest) (
 	if err != nil {
 		return model.Batch{}, err
 	}
-	if t.Status == model.TemplateDisabled {
+	if t.Status != model.TemplateEnabled {
 		return model.Batch{}, model.ErrTemplateOff
 	}
 	if req.StartedAt.IsZero() {

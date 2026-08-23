@@ -22,7 +22,7 @@ func (s *Store) CreateTemplate(ctx context.Context, t model.Template) error {
 }
 
 func (s *Store) LatestTemplate(ctx context.Context, id string) (model.Template, error) {
-	row := s.db.QueryRowContext(ctx, `SELECT id,version,name,status,stages_json,created_at FROM templates WHERE id=? ORDER BY version ASC LIMIT 1`, id)
+	row := s.db.QueryRowContext(ctx, `SELECT id,version,name,status,stages_json,created_at FROM templates WHERE id=? ORDER BY version DESC LIMIT 1`, id)
 	return scanTemplate(row)
 }
 
