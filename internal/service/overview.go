@@ -35,9 +35,6 @@ func (s *Service) Samples(ctx context.Context, batchID string, scope model.Sampl
 	if _, err := s.store.GetBatch(ctx, batchID); err != nil {
 		return nil, err
 	}
-	if scope == model.SampleScopeDeferred {
-		scope = model.SampleScopeActive
-	}
 	return s.store.ListSampleRecords(ctx, batchID, scope)
 }
 

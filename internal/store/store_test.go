@@ -42,3 +42,36 @@ func TestStorePersistsTemplateBatchAndSample(t *testing.T) {
 		t.Fatalf("count=%d err=%v", count, err)
 	}
 }
+
+func TestListSampleRecordsSeparatesActiveAndDeferred(t *testing.T) {
+	ctx := context.Background()
+	s, err := Open(filepath.Join(t.TempDir(), "scopes.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err = s.CreateBatch(ctx, model.Batch{ID: "b", TemplateID: "t", TemplateVersion: 1, Status: model.BatchCollecting, StartedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	active := model.Sample{BatchID: "b", SensorID: "s", Sequence: 1, ObservedAt: now, Temperature: 1, PressureKPa: 100, ValveState: "open", Unit: "C"}
+	deferred := model.Sample{BatchID: "b", SensorID: "s", Sequence: 2, ObservedAt: now, Temperature: 2, PressureKPa: 100, ValveState: "open", Unit: "C"}
+	if _, err = s.InsertSample(ctx, active, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.InsertSample(ctx, deferred, true); err != nil {
+		t.Fatal(err)
+	}
+	all, err := s.ListSampleRecords(ctx, "b", model.SampleScopeAll)
+	if err != nil || len(all) != 2 {
+		t.Fatalf("all: %v len=%d", err, len(all))
+	}
+	gotActive, err := s.ListSampleRecords(ctx, "b", model.SampleScopeActive)
+	if err != nil || len(gotActive) != 1 || gotActive[0].Sequence != 1 || gotActive[0].Deferred {
+		t.Fatalf("active: %v %+v", err, gotActive)
+	}
+	gotDeferred, err := s.ListSampleRecords(ctx, "b", model.SampleScopeDeferred)
+	if err != nil || len(gotDeferred) != 1 || gotDeferred[0].Sequence != 2 || !gotDeferred[0].Deferred {
+		t.Fatalf("deferred: %v %+v", err, gotDeferred)
+	}
+}

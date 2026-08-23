@@ -202,7 +202,7 @@ func (a *API) activeSamples(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) deferredSamples(w http.ResponseWriter, r *http.Request) {
-	a.writeSamples(w, r, model.SampleScopeActive)
+	a.writeSamples(w, r, model.SampleScopeDeferred)
 }
 
 func (a *API) writeSamples(w http.ResponseWriter, r *http.Request, scope model.SampleScope) {
