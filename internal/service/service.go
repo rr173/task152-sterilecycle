@@ -25,7 +25,11 @@ func New(s *store.Store) *Service      { return &Service{store: s, clock: time.N
 func (s *Service) Store() *store.Store { return s.store }
 
 func (s *Service) CreateTemplate(ctx context.Context, req model.CreateTemplateRequest) (model.Template, error) {
-	req.Stages = template.NormalizeStages(req.Stages)
+	stages, err := template.NormalizeStages(req.Stages)
+	if err != nil {
+		return model.Template{}, err
+	}
+	req.Stages = stages
 	if err := template.ValidateCreate(req); err != nil {
 		return model.Template{}, err
 	}
@@ -120,7 +124,7 @@ func (s *Service) AddSamples(ctx context.Context, batchID string, input []model.
 		if err != nil {
 			return nil, err
 		}
-		if !template.SensorKnown(t, strings.ToUpper(item.SensorID)) {
+		if !template.SensorKnown(t, item.SensorID) {
 			return nil, model.FieldError{Field: "sensor_id", Message: "is not configured by the selected template"}
 		}
 		deferred := ingest.IsFinal(batch.Status) || ingest.IsDeferred(batch, item)
@@ -205,6 +209,10 @@ func (s *Service) AddReview(ctx context.Context, batchID, sensor, reason, actor 
 		return model.Review{}, model.Analysis{}, model.ErrBatchFinal
 	}
 	t, err := s.store.GetTemplate(ctx, b.TemplateID, b.TemplateVersion)
+	if err != nil {
+		return model.Review{}, model.Analysis{}, err
+	}
+	sensor, err = model.CanonicalSensorID(sensor)
 	if err != nil {
 		return model.Review{}, model.Analysis{}, err
 	}

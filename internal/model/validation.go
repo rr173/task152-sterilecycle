@@ -71,6 +71,28 @@ func CanonicalValveState(value string) (string, error) {
 	}
 }
 
+// CanonicalSensorID trims surrounding whitespace and folds case so that
+// equivalent sensor identifiers reported by field instruments (e.g. " Chamber-A ",
+// "CHAMBER-A", "chamber-a") collapse to a single canonical form before the
+// sample is processed or compared against template configuration.
+func CanonicalSensorID(value string) (string, error) {
+	value = strings.ToLower(strings.TrimSpace(value))
+	if value == "" {
+		return "", FieldError{Field: "sensor_id", Message: "is required"}
+	}
+	return value, nil
+}
+
+// CanonicalUnit trims surrounding whitespace and folds case so that equivalent
+// unit tokens (" c ", "c", "C") collapse to the canonical Celsius token "C".
+func CanonicalUnit(value string) (string, error) {
+	value = strings.ToUpper(strings.TrimSpace(value))
+	if value != "C" {
+		return "", FieldError{Field: "unit", Message: "must be C"}
+	}
+	return value, nil
+}
+
 func CopyEvidence(items []Evidence) []Evidence {
 	out := make([]Evidence, len(items))
 	copy(out, items)

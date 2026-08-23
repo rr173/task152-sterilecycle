@@ -7,18 +7,22 @@ import (
 	"sterilecycle/internal/model"
 )
 
-func NormalizeStages(input []model.StageRule) []model.StageRule {
+func NormalizeStages(input []model.StageRule) ([]model.StageRule, error) {
 	out := make([]model.StageRule, len(input))
 	for i, stage := range input {
 		out[i] = stage
 		out[i].Name = strings.TrimSpace(stage.Name)
-		out[i].RequiredSensors = append([]string(nil), stage.RequiredSensors...)
-		for n := range out[i].RequiredSensors {
-			out[i].RequiredSensors[n] = strings.TrimSpace(out[i].RequiredSensors[n])
+		out[i].RequiredSensors = make([]string, len(stage.RequiredSensors))
+		for n, sensor := range stage.RequiredSensors {
+			canonical, err := model.CanonicalSensorID(sensor)
+			if err != nil {
+				return nil, err
+			}
+			out[i].RequiredSensors[n] = canonical
 		}
 		sort.Strings(out[i].RequiredSensors)
 	}
-	return out
+	return out, nil
 }
 
 func RequiredSensors(stages []model.StageRule) []string {
