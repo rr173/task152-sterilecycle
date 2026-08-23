@@ -61,7 +61,7 @@ func (s *Store) ListSampleRecords(ctx context.Context, batchID string, scope mod
 	case model.SampleScopeActive:
 		query += ` AND deferred=0`
 	case model.SampleScopeDeferred:
-		query += ` AND deferred=0`
+		query += ` AND deferred=1`
 	default:
 		return nil, model.FieldError{Field: "sample_scope", Message: "is invalid"}
 	}
