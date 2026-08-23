@@ -221,7 +221,14 @@ func (s *Service) AddReview(ctx context.Context, batchID, sensor, reason, actor 
 	if err = s.store.AddAudit(ctx, batchID, "review_confirmed", sensor+": "+reason); err != nil {
 		return model.Review{}, model.Analysis{}, err
 	}
-	return r, model.Analysis{}, nil
+	// A confirmed review changes which sensors the analyzer considers, so a fresh
+	// analysis version must be generated and persisted immediately; otherwise the
+	// batch keeps returning the stale pre-review analysis and the review is untraceable.
+	analysis, err := s.recalculateLocked(ctx, b)
+	if err != nil {
+		return r, model.Analysis{}, err
+	}
+	return r, analysis, nil
 }
 
 func (s *Service) Release(ctx context.Context, batchID, actor string) (model.Report, error) {
