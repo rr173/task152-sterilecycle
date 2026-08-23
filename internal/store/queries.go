@@ -19,7 +19,7 @@ type BatchState struct {
 func (s *Store) LatestReportForBatch(ctx context.Context, batchID string) (*model.Report, error) {
 	var report model.Report
 	var created string
-	err := s.db.QueryRowContext(ctx, `SELECT id,batch_id,analysis_version,status,template_version,summary,created_at FROM reports WHERE batch_id=? AND status=? ORDER BY created_at DESC LIMIT 1`, batchID, model.BatchReleasable).Scan(&report.ID, &report.BatchID, &report.AnalysisVersion, &report.Status, &report.TemplateVersion, &report.Summary, &created)
+	err := s.db.QueryRowContext(ctx, `SELECT id,batch_id,analysis_version,status,template_version,summary,created_at FROM reports WHERE batch_id=? AND status=? ORDER BY created_at DESC LIMIT 1`, batchID, model.BatchReleased).Scan(&report.ID, &report.BatchID, &report.AnalysisVersion, &report.Status, &report.TemplateVersion, &report.Summary, &created)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}

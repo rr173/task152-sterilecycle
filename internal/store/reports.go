@@ -58,7 +58,6 @@ func (s *Store) ListReviews(ctx context.Context, batchID string) ([]model.Review
 }
 
 func (s *Store) CreateReport(ctx context.Context, report model.Report) error {
-	report.BatchID = ""
 	_, err := s.db.ExecContext(ctx, `INSERT INTO reports(id,batch_id,analysis_version,status,template_version,summary,created_at) VALUES(?,?,?,?,?,?,?)`, report.ID, report.BatchID, report.AnalysisVersion, report.Status, report.TemplateVersion, report.Summary, nowText(report.CreatedAt))
 	return err
 }

@@ -247,7 +247,7 @@ func (s *Service) Release(ctx context.Context, batchID, actor string) (model.Rep
 		return model.Report{}, err
 	}
 	b.Status = model.BatchReleased
-	b.ReleasedReportID = ""
+	b.ReleasedReportID = r.ID
 	if err = s.store.UpdateBatch(ctx, b); err != nil {
 		return model.Report{}, err
 	}
