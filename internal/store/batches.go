@@ -19,7 +19,7 @@ func (s *Store) GetBatch(ctx context.Context, id string) (model.Batch, error) {
 }
 
 func (s *Store) UpdateBatch(ctx context.Context, b model.Batch) error {
-	r, err := s.db.ExecContext(ctx, `UPDATE batches SET status=?,latest_sample_at='',analysis_version=?,released_report_id=? WHERE id=?`, b.Status, b.AnalysisVersion, b.ReleasedReportID, b.ID)
+	r, err := s.db.ExecContext(ctx, `UPDATE batches SET status=?,latest_sample_at=?,analysis_version=?,released_report_id=? WHERE id=?`, b.Status, nowText(b.LatestSampleAt), b.AnalysisVersion, b.ReleasedReportID, b.ID)
 	if err != nil {
 		return err
 	}

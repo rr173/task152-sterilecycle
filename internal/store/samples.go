@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"time"
 
 	"sterilecycle/internal/model"
 )
@@ -100,4 +101,37 @@ func (s *Store) SampleCount(ctx context.Context, batchID string) (int, error) {
 	var n int
 	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM samples WHERE batch_id=?`, batchID).Scan(&n)
 	return n, err
+}
+
+// LatestAcceptedSampleAt returns the RFC3339 timestamp of the most recently
+// observed accepted (non-deferred) sample for the batch. Accepted samples are
+// those admitted into the cycle; deferred audit samples (deferred=1) are
+// excluded so they cannot masquerade as live collection progress. An empty
+// string means no accepted sample has been recorded yet.
+func (s *Store) LatestAcceptedSampleAt(ctx context.Context, batchID string) string {
+	rows, err := s.db.QueryContext(ctx, `SELECT observed_at FROM samples WHERE batch_id=? AND deferred=0`, batchID)
+	if err != nil {
+		return ""
+	}
+	defer rows.Close()
+	var latest time.Time
+	found := false
+	for rows.Next() {
+		var raw string
+		if err := rows.Scan(&raw); err != nil {
+			return ""
+		}
+		observed, err := parseTime(raw)
+		if err != nil {
+			return ""
+		}
+		if !found || observed.After(latest) {
+			latest = observed
+			found = true
+		}
+	}
+	if !found {
+		return ""
+	}
+	return nowText(latest)
 }

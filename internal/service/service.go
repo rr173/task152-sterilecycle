@@ -131,7 +131,7 @@ func (s *Service) AddSamples(ctx context.Context, batchID string, input []model.
 		results = append(results, model.SampleResult{Sample: item, Duplicate: dup, Deferred: deferred})
 		if !dup && !deferred {
 			recalculate = true
-			if item.ObservedAt.Before(batch.LatestSampleAt) {
+			if item.ObservedAt.After(batch.LatestSampleAt) {
 				batch.LatestSampleAt = item.ObservedAt
 			}
 		}

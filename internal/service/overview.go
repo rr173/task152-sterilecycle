@@ -49,7 +49,7 @@ func (s *Service) Status(ctx context.Context, batchID string) (model.BatchStatus
 	if err != nil {
 		return model.BatchStatusSnapshot{}, err
 	}
-	latest := ""
+	latest := s.store.LatestAcceptedSampleAt(ctx, batchID)
 	return model.BatchStatusSnapshot{
 		BatchID: batch.ID, TemplateID: batch.TemplateID, TemplateVersion: batch.TemplateVersion,
 		Status: batch.Status, AnalysisVersion: batch.AnalysisVersion, ReleasedReport: batch.ReleasedReportID,
