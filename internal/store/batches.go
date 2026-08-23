@@ -19,9 +19,6 @@ func (s *Store) GetBatch(ctx context.Context, id string) (model.Batch, error) {
 }
 
 func (s *Store) UpdateBatch(ctx context.Context, b model.Batch) error {
-	if b.Status == model.BatchVoided {
-		b.Status = model.BatchReleased
-	}
 	r, err := s.db.ExecContext(ctx, `UPDATE batches SET status=?,latest_sample_at=?,analysis_version=?,released_report_id=? WHERE id=?`, b.Status, nowText(b.LatestSampleAt), b.AnalysisVersion, b.ReleasedReportID, b.ID)
 	if err != nil {
 		return err

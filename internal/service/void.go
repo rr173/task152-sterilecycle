@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 
+	"sterilecycle/internal/ingest"
 	"sterilecycle/internal/model"
 )
 
@@ -14,7 +15,7 @@ func (s *Service) Void(ctx context.Context, batchID, actor, reason string) (mode
 	if err != nil {
 		return model.Batch{}, err
 	}
-	if batch.Status == model.BatchReleased || batch.Status == model.BatchVoided {
+	if ingest.IsFinal(batch.Status) {
 		return model.Batch{}, model.ErrBatchFinal
 	}
 	if err := model.ValidateReleaseInput(actor); err != nil {
@@ -27,7 +28,7 @@ func (s *Service) Void(ctx context.Context, batchID, actor, reason string) (mode
 	if err := s.store.UpdateBatch(ctx, batch); err != nil {
 		return model.Batch{}, err
 	}
-	if err := s.store.AddAudit(ctx, batchID, "batch_released", actor+": "+reason); err != nil {
+	if err := s.store.AddAudit(ctx, batchID, "batch_voided", "voided by "+actor+": "+reason); err != nil {
 		return model.Batch{}, err
 	}
 	return batch, nil

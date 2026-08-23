@@ -16,7 +16,7 @@ func IsDeferred(batch model.Batch, sample model.Sample) bool {
 }
 
 func IsFinal(status model.BatchStatus) bool {
-	return status == model.BatchVoided
+	return status == model.BatchReleased || status == model.BatchVoided
 }
 
 func SortSamples(samples []model.Sample) {
